@@ -23,13 +23,21 @@ about it lives in this repository, and this repository holds no credentials.
 
 `dist/` is what goes on the server. Always dry-run first — `--delete` makes the
 server an exact copy of `dist/`, so an empty or wrong source directory wipes the
-live site. `public_html/api/` belongs to the Node.js app (its `.htaccess` is what
-routes `/api` to Passenger), so it must always be excluded.
+live site. Two folders in the web root are not part of `dist/` and must always be
+excluded, or `--delete` removes them:
+
+- `public_html/api/` belongs to the Node.js app (its `.htaccess` is what routes
+  `/api` to Passenger).
+- `public_html/starfighter/` is the Starfighter WebXR game, served at
+  `https://arjensmit.nl/starfighter/`. Its source lives in a separate repository
+  (`Arjen-Smit/starfighter`) and deploys from there with `npm run deploy`.
 
 ```bash
-rsync -avzn --delete --exclude=/api dist/ arjensmit-deploy:public_html/   # -n previews, changes nothing
-rsync -avz  --delete --exclude=/api dist/ arjensmit-deploy:public_html/   # the real run
+rsync -avzn --delete --exclude=/api --exclude=/starfighter dist/ arjensmit-deploy:public_html/   # -n previews, changes nothing
+rsync -avz  --delete --exclude=/api --exclude=/starfighter dist/ arjensmit-deploy:public_html/   # the real run
 ```
+
+The dry run must not list any `deleting api/…` or `deleting starfighter/…` lines.
 
 The API deploys separately with `npm run deploy` inside `api/`.
 
@@ -39,6 +47,8 @@ The API deploys separately with `npm run deploy` inside `api/`.
 - `api/` — Node.js API (TypeScript, Express), application root on the server is
   `~/domains/arjensmit.nl/api`, mounted at `https://arjensmit.nl/api` via the
   CloudLinux Node.js Selector (Node 24 + Passenger).
+- `~/public_html/starfighter` on the server — not in this repository; owned by the
+  `Arjen-Smit/starfighter` repository (see "Deploying").
 
 `dist/` currently holds a snapshot of the live site. Once real site sources exist
 they go in `src/` and a build step writes its output into `dist/`; at that point
